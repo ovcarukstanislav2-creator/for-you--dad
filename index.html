@@ -1,0 +1,81 @@
+lampTextEl.textContent = "Повна потужність";
+        modeLabelEl.textContent = "Номінал 220V";
+        shopStateEl.textContent = "Готово до роботи";
+        spawnSparks(55);
+      } else if (activeCount > 0) {
+        lampTextEl.textContent = "Лінії в роботі";
+        modeLabelEl.textContent = "Набір напруги";
+        shopStateEl.textContent = "Прогрів";
+      } else {
+        lampTextEl.textContent = "Мережа вимкнена";
+        modeLabelEl.textContent = "Режим очікування";
+        shopStateEl.textContent = "Холостий хід";
+      }
+    }
+
+    document.getElementById("weldBtn").addEventListener("click", () => {
+      clickSound(true);
+      spawnSparks(65);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.fill(false);
+      document.querySelectorAll(".breaker").forEach((el, idx) => {
+        el.classList.remove("on");
+        el.querySelector(".b-note").textContent = LINES[idx].note;
+      });
+      clickSound(false);
+      syncPanel();
+    });
+
+    // Canvas-іскри
+    const canvas = document.getElementById("sparks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function spawnSparks(n) {
+      const cx = canvas.width / 2;
+      const cy = Math.min(canvas.height * 0.45, 340);
+      for (let i = 0; i < n; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 8.5;
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 140,
+          y: cy + (Math.random() - 0.5) * 90,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.025,
+          color: Math.random() > 0.35 ? "#fbbf24" : "#4ade80"
+        });
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
